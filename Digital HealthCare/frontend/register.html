@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Digital Healthcare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .auth-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 6rem 2rem 2rem; }
+        .auth-card { width: 100%; max-width: 550px; padding: 3rem; }
+    </style>
+</head>
+<body>
+    <div class="background-elements"><div class="blob blob-2"></div></div>
+    
+    <nav class="navbar glass-panel">
+        <div class="logo"><span class="gradient-text">HealthCare</span>+</div>
+        <ul class="nav-links"><li><a href="/">Home</a></li></ul>
+    </nav>
+
+    <div class="auth-container">
+        <div class="auth-card glass-panel fade-in-up">
+            <h2 class="auth-title text-center" style="margin-bottom: 2rem; font-size: 2.5rem;">Create <span class="gradient-text">Account</span></h2>
+            <form id="regForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="name" required placeholder="John Doe">
+                </div>
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label>Email Address</label>
+                        <input type="email" id="email" required placeholder="john@example.com">
+                    </div>
+                    <div class="form-group half">
+                        <label>Password</label>
+                        <input type="password" id="password" required placeholder="••••••••">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full glow-effect" id="regBtn">Register Now</button>
+                <div id="msg" style="margin-top: 1rem; text-align: center; color: #ef4444;"></div>
+            </form>
+            <p style="text-align: center; margin-top: 2rem; color: var(--text-muted);">
+                Already have an account? <a href="/login.html" style="color: var(--primary); text-decoration: none;">Login</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.getElementById('regForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('regBtn');
+            btn.disabled = true; btn.textContent = 'Creating Account...';
+            
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: document.getElementById('name').value,
+                        email: document.getElementById('email').value,
+                        password: document.getElementById('password').value
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    window.location.href = '/dashboard.html';
+                } else {
+                    document.getElementById('msg').textContent = data.error || 'Registration failed';
+                }
+            } catch(err) {
+                document.getElementById('msg').textContent = 'Network error';
+            }
+            btn.disabled = false; btn.textContent = 'Register Now';
+        });
+    </script>
+</body>
+</html>

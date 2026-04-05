@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Digital Healthcare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 8rem 2rem 2rem;
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 2rem;
+        }
+        .admin-table th, .admin-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .admin-table th {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        .status-select {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 0.5rem;
+            border-radius: 8px;
+            font-family: inherit;
+        }
+        .status-Scheduled { color: var(--primary); }
+        .status-Completed { color: var(--text-muted); }
+        .status-Cancelled { color: #ef4444; }
+    </style>
+</head>
+<body>
+    <div class="background-elements">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2" style="background: radial-gradient(circle, rgba(239, 68, 68, 0.2) 0%, rgba(10,14,23,0) 70%);"></div>
+    </div>
+
+    <nav class="navbar glass-panel">
+        <div class="logo">
+            <span class="gradient-text">Admin</span> Dashboard
+        </div>
+        <ul class="nav-links">
+            <li><a href="/">Back to Main Site</a></li>
+        </ul>
+    </nav>
+
+    <div class="admin-container">
+        <h1 class="gradient-text" style="font-size: 3rem; margin-bottom: 1rem;">System Appointments</h1>
+        <p class="text-muted">Manage all bookings across the platform.</p>
+        
+        <div class="glass-panel" style="margin-top: 2rem; padding: 1rem; overflow-x: auto;">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient Name</th>
+                        <th>Patient Email</th>
+                        <th>Doctor</th>
+                        <th>Date & Time</th>
+                        <th>Status Action</th>
+                    </tr>
+                </thead>
+                <tbody id="adminTbody">
+                    <tr><td colspan="6" class="text-center"><div class="loader"></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const tbody = document.getElementById('adminTbody');
+            const apts = await window.api.fetchAdminAppointments();
+            
+            if (!apts || apts.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No appointments found in the system.</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = '';
+            apts.forEach(apt => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>#${apt.id}</td>
+                    <td>${apt.patientName}</td>
+                    <td><small class="text-muted">${apt.patientEmail}</small></td>
+                    <td>${apt.doctorName}</td>
+                    <td>${apt.date} <br><small class="text-muted">${apt.time}</small></td>
+                    <td>
+                        <select class="status-select status-${apt.status}" onchange="updateStatus(${apt.id}, this)">
+                            <option value="Scheduled" ${apt.status === 'Scheduled' ? 'selected' : ''}>Scheduled</option>
+                            <option value="Completed" ${apt.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                            <option value="Cancelled" ${apt.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                        </select>
+                        <span id="msg-${apt.id}" style="font-size: 0.8rem; margin-left: 0.5rem; color: var(--primary);"></span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        });
+
+        async function updateStatus(id, selectElement) {
+            const newStatus = selectElement.value;
+            selectElement.className = `status-select status-${newStatus}`;
+            const msgSpan = document.getElementById(`msg-${id}`);
+            msgSpan.textContent = 'Saving...';
+            
+            const res = await window.api.updateAppointmentStatus(id, newStatus);
+            if(res.success) {
+                msgSpan.textContent = 'Saved!';
+                setTimeout(() => msgSpan.textContent = '', 2000);
+            } else {
+                msgSpan.textContent = 'Error';
+                msgSpan.style.color = '#ef4444';
+            }
+        }
+    </script>
+</body>
+</html>

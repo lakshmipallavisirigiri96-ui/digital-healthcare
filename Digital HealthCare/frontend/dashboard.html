@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Portal - Digital Healthcare</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { overflow: hidden; } /* Portal is full screen app */
+        .portal-layout {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+        .sidebar {
+            width: 280px;
+            background: rgba(15, 23, 42, 0.95);
+            border-right: 1px solid var(--glass-border);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+        .main-content {
+            flex: 1;
+            padding: 3rem;
+            overflow-y: auto;
+            position: relative;
+        }
+        .sidebar-menu {
+            list-style: none;
+            margin-top: 3rem;
+            flex: 1;
+        }
+        .sidebar-menu li {
+            margin-bottom: 1rem;
+        }
+        .sidebar-menu a {
+            display: block;
+            padding: 1rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background: rgba(74, 222, 128, 0.1);
+            color: var(--primary);
+        }
+        .logout-btn {
+            color: #ef4444 !important;
+            margin-top: auto;
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+        
+        /* Inner Views */
+        .view-section { display: none; animation: fadeIn 0.4s ease; }
+        .view-section.active { display: block; }
+        
+        .data-card {
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-elements">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div class="portal-layout">
+        <aside class="sidebar">
+            <div class="logo"><span class="gradient-text">HealthCare</span>+</div>
+            <ul class="sidebar-menu">
+                <li><a href="#" class="nav-btn active" data-target="appointments">Appointments</a></li>
+                <li><a href="#" class="nav-btn" data-target="records">Medical Records</a></li>
+                <li><a href="#" class="nav-btn" data-target="prescriptions">Prescriptions</a></li>
+                <li><a href="#" class="nav-btn" data-target="profile">Profile & Settings</a></li>
+                <li style="margin-top: auto;"><a href="#" id="logoutBtn" class="logout-btn">Log Out</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="top-bar">
+                <h1 id="pageTitle" class="gradient-text" style="font-size: 2.5rem;">My Appointments</h1>
+                <div class="user-pill glass-panel" style="padding: 0.5rem 1rem;">
+                    👤 <span id="userNameDisplay">Loading...</span>
+                </div>
+            </div>
+
+            <!-- Appointments View -->
+            <section id="appointments" class="view-section active">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 1rem;">
+                    <h3>Upcoming & Past</h3>
+                    <a href="/index.html#book" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">Book New</a>
+                </div>
+                <div id="appointmentsList" class="appointments-list">
+                    <div class="loader"></div>
+                </div>
+            </section>
+
+            <!-- Records View -->
+            <section id="records" class="view-section">
+                <h3>Lab Results & Files</h3>
+                <div id="recordsList" class="data-grid" style="margin-top: 1rem;">
+                    <!-- Inserted dynamically -->
+                </div>
+            </section>
+
+            <!-- Prescriptions View -->
+            <section id="prescriptions" class="view-section">
+                <h3>Active Medications</h3>
+                <div id="prescriptionsList" style="margin-top: 1rem;">
+                    <!-- Inserted dynamically -->
+                </div>
+            </section>
+
+            <!-- Profile View -->
+            <section id="profile" class="view-section">
+                <div class="glass-panel" style="padding: 2rem; max-width: 600px;">
+                    <h3 style="margin-bottom: 1.5rem;">Personal Details</h3>
+                    <form id="profileForm">
+                        <div class="form-group">
+                            <label>Name (Locked)</label>
+                            <input type="text" id="profName" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>Email (Locked)</label>
+                            <input type="text" id="profEmail" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="text" id="profPhone" placeholder="+1 234 567 8900">
+                        </div>
+                        <div class="form-group">
+                            <label>Home Address</label>
+                            <input type="text" id="profAddress" placeholder="123 Health St">
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="profBtn">Save Changes</button>
+                        <span id="profMsg" style="margin-left: 1rem; color: var(--primary);"></span>
+                    </form>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        // Auth Check
+        const userRaw = localStorage.getItem('user');
+        if (!userRaw) {
+            window.location.href = '/login.html';
+        }
+        const user = JSON.parse(userRaw);
+        document.getElementById('userNameDisplay').textContent = user.name;
+
+        // Navigation Logic
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const sections = document.querySelectorAll('.view-section');
+        const pageTitle = document.getElementById('pageTitle');
+
+        navBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                navBtns.forEach(b => b.classList.remove('active'));
+                sections.forEach(s => s.classList.remove('active'));
+                
+                btn.classList.add('active');
+                const target = btn.getAttribute('data-target');
+                document.getElementById(target).classList.add('active');
+                pageTitle.textContent = btn.textContent;
+                
+                // Lazy load data
+                if(target === 'appointments') loadAppointments();
+                if(target === 'records') loadRecords();
+                if(target === 'prescriptions') loadPrescriptions();
+                if(target === 'profile') loadProfile();
+            });
+        });
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('user');
+            window.location.href = '/';
+        });
+
+        // Data Loaders
+        async function loadAppointments() {
+            const list = document.getElementById('appointmentsList');
+            const apts = await window.api.fetchAppointments(user.email);
+            list.innerHTML = '';
+            if (apts.length === 0) {
+                list.innerHTML = '<p class="text-muted">No appointments found.</p>';
+                return;
+            }
+            apts.forEach(apt => {
+                const el = document.createElement('div');
+                el.className = 'apt-card glass-panel fade-in-up';
+                let joinBtn = (apt.meetLink && apt.status !== 'Completed' && apt.status !== 'Cancelled') ? 
+                    `<a href="${apt.meetLink}" target="_blank" class="btn btn-primary" style="padding: 0.3rem 0.8rem; font-size: 0.8rem; margin-right: 0.5rem;">🎥 Join Call</a>` : '';
+                
+                el.innerHTML = `
+                    <div>
+                        <h4 style="font-size: 1.2rem; color: var(--text-main);">${apt.doctorName}</h4>
+                        <span class="doctor-spec" style="font-size:0.85rem">${apt.specialty}</span>
+                    </div>
+                    <div style="text-align: right;">
+                        <strong>📅 ${apt.date}</strong> at <strong>🕒 ${apt.time}</strong>
+                        <div style="margin-top: 0.5rem;">
+                            ${joinBtn}
+                            <span style="display: inline-block; padding: 0.2rem 0.5rem; background: rgba(74, 222, 128, 0.15); border-radius: 4px; border: 1px solid var(--primary); font-size: 0.85rem; color: var(--primary);">${apt.status}</span>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(el);
+            });
+        }
+
+        async function loadRecords() {
+            const list = document.getElementById('recordsList');
+            const res = await fetch(`/api/records/${user.id}`);
+            const records = await res.json();
+            list.innerHTML = '';
+            if (records.length === 0) list.innerHTML = '<p class="text-muted" style="grid-column: 1/-1;">No medical records on file.</p>';
+            
+            records.forEach(rec => {
+                const el = document.createElement('div');
+                el.className = 'glass-panel fade-in-up';
+                el.style.padding = '1.5rem';
+                el.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                        <span class="text-muted">${rec.date}</span>
+                        <span style="font-size: 1.5rem;">📄</span>
+                    </div>
+                    <h4 style="font-size: 1.1rem; margin-bottom: 0.5rem;">${rec.title}</h4>
+                    <p class="text-muted" style="font-size: 0.9rem; margin-bottom: 1rem;">${rec.description}</p>
+                    <a href="${rec.fileUrl}" target="_blank" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.8rem;">View File</a>
+                `;
+                list.appendChild(el);
+            });
+        }
+
+        async function loadPrescriptions() {
+            const list = document.getElementById('prescriptionsList');
+            const res = await fetch(`/api/prescriptions/${user.id}`);
+            const prescriptions = await res.json();
+            list.innerHTML = '';
+            if (prescriptions.length === 0) list.innerHTML = '<p class="text-muted">No active prescriptions.</p>';
+            
+            prescriptions.forEach(p => {
+                const el = document.createElement('div');
+                el.className = 'data-card glass-panel fade-in-up';
+                el.innerHTML = `
+                    <div>
+                        <h4 style="font-size: 1.2rem; color: var(--primary);">${p.medication}</h4>
+                        <p style="font-weight: 500;">Dosage: ${p.dosage}</p>
+                        <p class="text-muted" style="font-size: 0.9rem;">Instructions: ${p.instructions}</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <span class="text-muted" style="font-size: 0.85rem;">Prescribed on ${p.date}</span><br>
+                        <span style="font-size: 0.9rem;">By ${p.doctorName}</span>
+                    </div>
+                `;
+                list.appendChild(el);
+            });
+        }
+
+        async function loadProfile() {
+            const res = await fetch(`/api/patients/${user.id}`);
+            const profile = await res.json();
+            document.getElementById('profName').value = profile.name;
+            document.getElementById('profEmail').value = profile.email;
+            document.getElementById('profPhone').value = profile.phone || '';
+            document.getElementById('profAddress').value = profile.address || '';
+        }
+
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('profBtn');
+            const msg = document.getElementById('profMsg');
+            btn.disabled = true; btn.textContent = 'Saving...';
+            
+            await fetch(`/api/patients/${user.id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    phone: document.getElementById('profPhone').value,
+                    address: document.getElementById('profAddress').value
+                })
+            });
+            
+            msg.textContent = 'Profile updated!';
+            setTimeout(() => msg.textContent = '', 2000);
+            btn.disabled = false; btn.textContent = 'Save Changes';
+        });
+
+        // Initial Data Load
+        loadAppointments();
+    </script>
+</body>
+</html>

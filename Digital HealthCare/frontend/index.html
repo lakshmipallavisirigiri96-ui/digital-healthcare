@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Healthcare - Modern Medical Solutions</title>
+    <meta name="description" content="Book appointments, find specialists, and manage your health digitally.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="background-elements">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <nav class="navbar glass-panel">
+        <div class="logo">
+            <span class="gradient-text">HealthCare</span>+
+        </div>
+        <ul class="nav-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#doctors">Our Doctors</a></li>
+            <li><a href="#book">Book Quick Session</a></li>
+            <li><a href="/login.html" class="btn btn-primary">Login to Portal</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <section id="home" class="hero section-spacing">
+            <div class="hero-content">
+                <h1 class="fade-in-up delay-1">Digital Healthcare <br><span class="gradient-text">Reimagined</span></h1>
+                <p class="fade-in-up delay-2">Experience seamless medical consultations, book top specialists instantly, and manage your health journey with our state-of-the-art platform.</p>
+                <div class="hero-actions fade-in-up delay-3">
+                    <a href="#book" class="btn btn-primary btn-large glow-effect">Get Started</a>
+                    <a href="#doctors" class="btn btn-secondary btn-large">Find a Doctor</a>
+                </div>
+            </div>
+            <div class="hero-image glass-panel fade-in-up delay-4">
+                <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&q=80" alt="Healthcare App Mockup" />
+            </div>
+        </section>
+
+        <section id="doctors" class="doctors-section section-spacing">
+            <h2 class="section-title text-center">Meet Our <span class="gradient-text">Specialists</span></h2>
+            <div class="doctors-grid" id="doctorsContainer">
+                <div class="loader"></div>
+            </div>
+        </section>
+
+        <section id="book" class="booking-section section-spacing">
+            <div class="booking-container glass-panel">
+                <div class="booking-info">
+                    <h2>Book an <br><span class="gradient-text">Appointment</span></h2>
+                    <p>Schedule your consultation in seconds. Choose your preferred specialist, date, and time.</p>
+                </div>
+                <form id="bookingForm" class="booking-form">
+                    <div class="form-group">
+                        <label for="patientName">Full Name</label>
+                        <input type="text" id="patientName" required placeholder="Your Name">
+                    </div>
+                    <div class="form-group">
+                        <label for="patientEmail">Email Address</label>
+                        <input type="email" id="patientEmail" required placeholder="your.email@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="doctorId">Select Doctor</label>
+                        <select id="doctorId" required>
+                            <option value="">Loading doctors...</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label for="date">Date</label>
+                            <input type="date" id="date" required>
+                        </div>
+                        <div class="form-group half">
+                            <label for="time">Time</label>
+                            <input type="time" id="time" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full glow-effect">Confirm Booking</button>
+                    <div id="formMessage" class="form-message" style="margin-top: 1rem;"></div>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 HealthCare+. All rights reserved.</p>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
